@@ -1,0 +1,36 @@
+# iac-drift example configuration
+# Copy this file to iac-drift.yaml and adjust to your environment.
+
+# Max number of paths to check concurrently (default: 3)
+concurrency: 3
+
+# OpenTofu module directories to check for drift
+paths:
+  - path: /path/to/infra/production
+    name: production
+  - path: /path/to/infra/staging
+    name: staging
+
+# Notification providers — at least one is required for alerts.
+# String values support ${ENV_VAR} interpolation.
+notifications:
+  # Slack Incoming Webhook
+  - type: slack
+    webhook_url: ${SLACK_WEBHOOK_URL}
+
+  # Telegram Bot API
+  - type: telegram
+    bot_token: ${TELEGRAM_BOT_TOKEN}
+    chat_id: "123456789"
+
+  # Pushover
+  - type: pushover
+    user_key: ${PUSHOVER_USER_KEY}
+    api_token: ${PUSHOVER_API_TOKEN}
+
+  # Generic webhook (POST JSON payload to any URL)
+  - type: webhook
+    url: https://example.com/hooks/iac-drift
+    method: POST
+    headers:
+      Authorization: Bearer ${WEBHOOK_TOKEN}
