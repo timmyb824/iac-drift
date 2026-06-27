@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.git/
+.gitignore
+README.md
+iac-drift.yaml
+iac-drift.example.yaml
+compose.example.yaml

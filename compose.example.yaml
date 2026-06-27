@@ -1,0 +1,44 @@
+# iac-drift example Docker Compose configuration
+#
+# Usage:
+#   docker compose -f compose.example.yaml run --rm iac-drift
+#
+# IaC paths inside the container must exactly match what is written in
+# iac-drift.yaml. The simplest approach is to mount host paths at the
+# same absolute location so your config works unchanged.
+#
+# Notification secrets can live in a .env file alongside this compose
+# file and are referenced from iac-drift.yaml as ${VAR_NAME}.
+
+services:
+  iac-drift:
+    build:
+      context: .
+      args:
+        TOFU_VERSION: "1.8.0"
+    # Or pin to a pre-built image:
+    # image: iac-drift:latest
+    command: ["--config", "/config/iac-drift.yaml", "--log-format", "json"]
+    volumes:
+      # Config file (read-only)
+      - ./iac-drift.yaml:/config/iac-drift.yaml:ro
+
+      # AWS credentials for remote state access (read-only)
+      - ${HOME}/.aws/credentials:/root/.aws/credentials:ro
+
+      # Mount each IaC directory at the SAME path the config references.
+      # Add one line per path entry in your iac-drift.yaml.
+      - /path/to/infra/production:/path/to/infra/production:ro
+      - /path/to/infra/staging:/path/to/infra/staging:ro
+
+    # Notification secrets — define these in a .env file or export them
+    # in the shell before running. They are interpolated from iac-drift.yaml.
+    environment:
+      - SLACK_WEBHOOK_URL
+      - TELEGRAM_BOT_TOKEN
+      - PUSHOVER_USER_KEY
+      - PUSHOVER_API_TOKEN
+      - WEBHOOK_TOKEN
+
+    # Containers exits after each run — no restart policy needed for cron use.
+    restart: "no"
