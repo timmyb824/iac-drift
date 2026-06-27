@@ -8,8 +8,12 @@ concurrency: 3
 paths:
   - path: /path/to/infra/production
     name: production
+    env:
+      AWS_PROFILE: my-prod-profile
   - path: /path/to/infra/staging
     name: staging
+    env:
+      AWS_PROFILE: my-staging-profile
 
 # Notification providers — at least one is required for alerts.
 # String values support ${ENV_VAR} interpolation.

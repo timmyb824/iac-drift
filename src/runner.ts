@@ -16,14 +16,16 @@ interface CommandResult {
  * @param command - Executable to run (e.g. `tofu`).
  * @param args - Arguments to pass to the executable.
  * @param cwd - Working directory for the subprocess.
+ * @param env - Additional environment variables merged on top of `process.env`.
  */
 function runCommand(
   command: string,
   args: string[],
   cwd: string,
+  env?: Record<string, string>,
 ): Promise<CommandResult> {
   return new Promise((res, rej) => {
-    const proc = spawn(command, args, { cwd, env: process.env });
+    const proc = spawn(command, args, { cwd, env: { ...process.env, ...env } });
     let stdout = "";
     let stderr = "";
 
@@ -67,6 +69,7 @@ export async function runPath(
     "tofu",
     ["init", "-input=false"],
     absolutePath,
+    pathConfig.env,
   );
 
   if (initResult.exitCode !== 0) {
@@ -90,6 +93,7 @@ export async function runPath(
     "tofu",
     ["plan", "-input=false", "-detailed-exitcode"],
     absolutePath,
+    pathConfig.env,
   );
 
   const durationMs = Date.now() - startMs;

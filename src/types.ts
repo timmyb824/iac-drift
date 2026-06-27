@@ -1,8 +1,8 @@
 /** Log output format. */
-export type LogFormat = 'pretty' | 'json';
+export type LogFormat = "pretty" | "json";
 
 /** Status of a drift check for a single path. */
-export type DriftStatus = 'clean' | 'drift' | 'error';
+export type DriftStatus = "clean" | "drift" | "error";
 
 /** A single monitored OpenTofu path. */
 export interface PathConfig {
@@ -10,27 +10,29 @@ export interface PathConfig {
   path: string;
   /** Human-readable label used in notifications and logs. */
   name?: string;
+  /** Environment variables merged into the tofu subprocess environment. Supports ${VAR} interpolation. */
+  env?: Record<string, string>;
 }
 
 export interface SlackNotifierConfig {
-  type: 'slack';
+  type: "slack";
   webhook_url: string;
 }
 
 export interface TelegramNotifierConfig {
-  type: 'telegram';
+  type: "telegram";
   bot_token: string;
   chat_id: string;
 }
 
 export interface PushoverNotifierConfig {
-  type: 'pushover';
+  type: "pushover";
   user_key: string;
   api_token: string;
 }
 
 export interface WebhookNotifierConfig {
-  type: 'webhook';
+  type: "webhook";
   url: string;
   method?: string;
   headers?: Record<string, string>;
