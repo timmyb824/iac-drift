@@ -67,7 +67,7 @@ export async function runPath(
 
   const initResult = await runCommand(
     "tofu",
-    ["init", "-input=false"],
+    ["init", "-input=false", "-reconfigure"],
     absolutePath,
     pathConfig.env,
   );
