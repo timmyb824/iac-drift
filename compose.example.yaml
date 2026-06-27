@@ -15,7 +15,7 @@ services:
     build:
       context: .
       args:
-        TOFU_VERSION: "1.8.0"
+        TOFU_VERSION: "1.12.3"
     # Or pin to a pre-built image:
     # image: iac-drift:latest
     command: ["--config", "/config/iac-drift.yaml", "--log-format", "json"]

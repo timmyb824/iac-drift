@@ -17,7 +17,7 @@ FROM node:22-alpine
 # Declare build arg — Docker BuildKit populates this automatically for
 # multi-platform builds (amd64 | arm64).
 ARG TARGETARCH=amd64
-ARG TOFU_VERSION=1.8.0
+ARG TOFU_VERSION=1.12.3
 
 RUN apk add --no-cache curl unzip && \
     curl -fsSL \
