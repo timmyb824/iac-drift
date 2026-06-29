@@ -15,9 +15,13 @@ paths:
   # Workspace path — checks every immediate subdirectory as its own module.
   # New subdirectories are picked up automatically.
   # env is inherited by each discovered subdirectory.
+  # exclude_dirs skips named subdirectories (e.g. Archive/, temp/).
   - path: /path/to/iac-proxmox/lxc
     name: proxmox-lxc
     workspace: true
+    exclude_dirs:
+      - Archive
+      - temp
     env:
       AWS_PROFILE: my-proxmox-profile
 
