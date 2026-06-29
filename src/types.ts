@@ -12,6 +12,8 @@ export interface PathConfig {
   name?: string;
   /** Environment variables merged into the tofu subprocess environment. Supports ${VAR} interpolation. */
   env?: Record<string, string>;
+  /** When true, each immediate subdirectory of path is treated as a separate module to check. */
+  workspace?: boolean;
 }
 
 export interface SlackNotifierConfig {

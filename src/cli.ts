@@ -4,6 +4,7 @@ import pLimit from "p-limit";
 import { loadConfig } from "./config.js";
 import { createLogger } from "./logger.js";
 import { runPath } from "./runner.js";
+import { expandPath } from "./workspace.js";
 import { createNotifier } from "./notifiers/index.js";
 import type { LogFormat, PathResult, NotificationPayload } from "./types.js";
 
@@ -42,13 +43,26 @@ program
     const limit = pLimit(concurrency);
     const notifiers = (config.notifications ?? []).map(createNotifier);
 
+    let flatPaths: Awaited<ReturnType<typeof expandPath>>;
+    try {
+      flatPaths = (
+        await Promise.all(config.paths.map((p) => expandPath(p, logger)))
+      ).flat();
+    } catch (err) {
+      logger.error("Failed to expand workspace paths", {
+        error: (err as Error).message,
+      });
+      process.exit(1);
+    }
+
     logger.info("Starting IaC drift detection", {
-      paths: config.paths.length,
+      configuredPaths: config.paths.length,
+      expandedPaths: flatPaths.length,
       concurrency,
       notifiers: (config.notifications ?? []).map((n) => n.type),
     });
 
-    const tasks = config.paths.map((pathConfig) =>
+    const tasks = flatPaths.map((pathConfig) =>
       limit(() => runPath(pathConfig, logger)),
     );
     const results: PathResult[] = await Promise.all(tasks);

@@ -34,3 +34,15 @@ image-run: ## Run the container image (set VOLUMES as needed)
 		-v $(HOME)/.aws/credentials:/root/.aws/credentials:ro \
 		$(VOLUMES) \
 		$(IMAGE)
+
+pm2-start: build ## Start with PM2 (runs on cron schedule)
+	pm2 start ecosystem.config.cjs
+
+pm2-stop: ## Stop the PM2 process
+	pm2 stop iac-drift
+
+pm2-logs: ## Tail PM2 logs
+	pm2 logs iac-drift
+
+pm2-status: ## Show PM2 process status
+	pm2 status

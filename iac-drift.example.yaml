@@ -6,14 +6,26 @@ concurrency: 3
 
 # OpenTofu module directories to check for drift
 paths:
+  # Regular path — checks a single module directory.
   - path: /path/to/infra/production
     name: production
     env:
       AWS_PROFILE: my-prod-profile
-  - path: /path/to/infra/staging
-    name: staging
+
+  # Workspace path — checks every immediate subdirectory as its own module.
+  # New subdirectories are picked up automatically.
+  # env is inherited by each discovered subdirectory.
+  - path: /path/to/iac-proxmox/lxc
+    name: proxmox-lxc
+    workspace: true
     env:
-      AWS_PROFILE: my-staging-profile
+      AWS_PROFILE: my-proxmox-profile
+
+  - path: /path/to/iac-proxmox/vm
+    name: proxmox-vm
+    workspace: true
+    env:
+      AWS_PROFILE: my-proxmox-profile
 
 # Notification providers — at least one is required for alerts.
 # String values support ${ENV_VAR} interpolation.
