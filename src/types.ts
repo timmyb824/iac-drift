@@ -14,6 +14,8 @@ export interface PathConfig {
   env?: Record<string, string>;
   /** When true, each immediate subdirectory of path is treated as a separate module to check. */
   workspace?: boolean;
+  /** Subdirectory names to skip when workspace is true (e.g. ["Archive", "temp"]). */
+  exclude_dirs?: string[];
 }
 
 export interface SlackNotifierConfig {

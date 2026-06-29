@@ -34,8 +34,20 @@ export async function expandPath(
     );
   }
 
+  const excluded = new Set(pathConfig.exclude_dirs ?? []);
+
   const children: PathConfig[] = entries
-    .filter((e) => e.isDirectory() && !e.name.startsWith("."))
+    .filter((e) => {
+      if (!e.isDirectory() || e.name.startsWith(".")) return false;
+      if (excluded.has(e.name)) {
+        logger.info("Skipping excluded workspace subdirectory", {
+          name: parentName,
+          dir: e.name,
+        });
+        return false;
+      }
+      return true;
+    })
     .map((e) => ({
       path: join(absolutePath, e.name),
       name: `${parentName}/${e.name}`,
@@ -43,7 +55,7 @@ export async function expandPath(
     }));
 
   if (children.length === 0) {
-    logger.warn("Workspace has no subdirectories", {
+    logger.warn("Workspace has no subdirectories to check", {
       name: parentName,
       path: absolutePath,
     });
@@ -51,6 +63,7 @@ export async function expandPath(
     logger.info("Expanded workspace", {
       name: parentName,
       count: children.length,
+      ...(excluded.size > 0 && { excluded: [...excluded] }),
     });
   }
 
