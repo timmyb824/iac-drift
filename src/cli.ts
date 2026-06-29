@@ -43,17 +43,26 @@ program
     const limit = pLimit(concurrency);
     const notifiers = (config.notifications ?? []).map(createNotifier);
 
-    const expanded = (
-      await Promise.all(config.paths.map((p) => expandPath(p, logger)))
-    ).flat();
+    let flatPaths: Awaited<ReturnType<typeof expandPath>>;
+    try {
+      flatPaths = (
+        await Promise.all(config.paths.map((p) => expandPath(p, logger)))
+      ).flat();
+    } catch (err) {
+      logger.error("Failed to expand workspace paths", {
+        error: (err as Error).message,
+      });
+      process.exit(1);
+    }
 
     logger.info("Starting IaC drift detection", {
-      paths: expanded.length,
+      configuredPaths: config.paths.length,
+      expandedPaths: flatPaths.length,
       concurrency,
       notifiers: (config.notifications ?? []).map((n) => n.type),
     });
 
-    const tasks = expanded.map((pathConfig) =>
+    const tasks = flatPaths.map((pathConfig) =>
       limit(() => runPath(pathConfig, logger)),
     );
     const results: PathResult[] = await Promise.all(tasks);

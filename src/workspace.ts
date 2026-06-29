@@ -1,4 +1,5 @@
-import { readdir, stat } from "fs/promises";
+import { readdir } from "fs/promises";
+import type { Dirent } from "node:fs";
 import { join, resolve } from "path";
 import type { PathConfig } from "./types.js";
 import type { Logger } from "./logger.js";
@@ -24,36 +25,22 @@ export async function expandPath(
   const absolutePath = resolve(pathConfig.path);
   const parentName = pathConfig.name ?? absolutePath;
 
-  let entries: string[];
+  let entries: Dirent[];
   try {
-    entries = await readdir(absolutePath);
+    entries = await readdir(absolutePath, { withFileTypes: true });
   } catch (err) {
-    logger.error("Failed to read workspace directory", {
-      path: absolutePath,
-      error: (err as Error).message,
-    });
-    return [];
+    throw new Error(
+      `Workspace path "${absolutePath}" is not readable: ${(err as Error).message}`,
+    );
   }
 
-  const children: PathConfig[] = [];
-
-  for (const entry of entries) {
-    if (entry.startsWith(".")) continue;
-
-    const fullPath = join(absolutePath, entry);
-    try {
-      const info = await stat(fullPath);
-      if (info.isDirectory()) {
-        children.push({
-          path: fullPath,
-          name: `${parentName}/${entry}`,
-          env: pathConfig.env,
-        });
-      }
-    } catch {
-      // skip unreadable entries
-    }
-  }
+  const children: PathConfig[] = entries
+    .filter((e) => e.isDirectory() && !e.name.startsWith("."))
+    .map((e) => ({
+      path: join(absolutePath, e.name),
+      name: `${parentName}/${e.name}`,
+      env: pathConfig.env,
+    }));
 
   if (children.length === 0) {
     logger.warn("Workspace has no subdirectories", {
